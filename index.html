@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>9 Taş Oyunu (Nine Men's Morris)</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #311b92 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            background: linear-gradient(90deg, #1a237e, #311b92);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            font-size: 2.8rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+            border-radius: 2px;
+        }
+        
+        .game-subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        
+        .game-area {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .board-section {
+            flex: 2;
+            min-width: 500px;
+        }
+        
+        .info-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        /* TAHTA - Modern Tasarım */
+        .board-wrapper {
+            background: linear-gradient(145deg, #ffffff, #f5f7fa);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 
+                inset 0 2px 10px rgba(0, 0, 0, 0.05),
+                0 15px 35px rgba(0, 0, 0, 0.1),
+                0 5px 15px rgba(26, 35, 126, 0.1);
+            border: 2px solid rgba(26, 35, 126, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .board-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96e6a1, #ff6b6b);
+            background-size: 400% 100%;
+            animation: gradient 3s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .board {
+            width: 460px;
+            height: 460px;
+            margin: 0 auto;
+            position: relative;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 4px solid #1a237e;
+            box-shadow: 
+                inset 0 0 20px rgba(26, 35, 126, 0.1),
+                0 8px 25px rgba(0, 0, 0, 0.15);
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(74, 105, 189, 0.05) 2%, transparent 2.5%),
+                radial-gradient(circle at 80% 20%, rgba(74, 105, 189, 0.05) 2%, transparent 2.5%),
+                radial-gradient(circle at 20% 80%, rgba(74, 105, 189, 0.05) 2%, transparent 2.5%),
+                radial-gradient(circle at 80% 80%, rgba(74, 105, 189, 0.05) 2%, transparent 2.5%);
+        }
+        
+        /* KARELER */
+        .square {
+            position: absolute;
+            border: 3px solid rgba(26, 35, 126, 0.3);
+            border-radius: 10px;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .outer-square {
+            width: 410px;
+            height: 410px;
+            top: 25px;
+            left: 25px;
+            border-width: 4px;
+            border-color: rgba(26, 35, 126, 0.4);
+        }
+        
+        .middle-square {
+            width: 273px;
+            height: 273px;
+            top: 93.5px;
+            left: 93.5px;
+            border-width: 3px;
+            border-color: rgba(26, 35, 126, 0.35);
+        }
+        
+        .inner-square {
+            width: 136px;
+            height: 136px;
+            top: 162px;
+            left: 162px;
+            border-width: 2px;
+            border-color: rgba(26, 35, 126, 0.3);
+        }
+        
+        /* ÇİZGİLER */
+        .line {
+            position: absolute;
+            background: linear-gradient(90deg, #1a237e, #311b92);
+            border-radius: 2px;
+        }
+        
+        .h-line {
+            height: 4px;
+            width: 410px;
+            left: 25px;
+            box-shadow: 0 2px 8px rgba(26, 35, 126, 0.2);
+        }
+        
+        .v-line {
+            width: 4px;
+            height: 410px;
+            top: 25px;
+            box-shadow: 2px 0 8px rgba(26, 35, 126, 0.2);
+        }
+        
+        /* NOKTALAR - Modern Tasarım */
+        .point {
+            position: absolute;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translate(-50%, -50%);
+            border: 4px solid transparent;
+            z-index: 10;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .point:hover {
+            transform: translate(-50%, -50%) scale(1.3);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+        
+        .empty {
+            background: linear-gradient(145deg, #e0e6ed, #c8d0d9);
+            border-color: #94a3b8;
+            color: #475569;
+        }
+        
+        .empty:hover {
+            background: linear-gradient(145deg, #d5dce6, #b8c2cc);
+        }
+        
+        .white {
+            background: linear-gradient(145deg, #ffffff, #f1f5f9);
+            border-color: #3b82f6;
+            color: #1e293b;
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.25);
+        }
+        
+        .white:hover {
+            background: linear-gradient(145deg, #ffffff, #e0f2fe);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.35);
+        }
+        
+        .black {
+            background: linear-gradient(145deg, #1e293b, #334155);
+            border-color: #0f172a;
+            color: #f8fafc;
+            box-shadow: 0 6px 20px rgba(30, 41, 59, 0.4);
+        }
+        
+        .black:hover {
+            background: linear-gradient(145deg, #334155, #1e293b);
+            box-shadow: 0 10px 30px rgba(30, 41, 59, 0.5);
+        }
+        
+        .selected {
+            border-color: #ef4444 !important;
+            box-shadow: 
+                0 0 0 8px rgba(239, 68, 68, 0.2),
+                0 12px 30px rgba(239, 68, 68, 0.3) !important;
+            animation: pulseSelected 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulseSelected {
+            0%, 100% { transform: translate(-50%, -50%) scale(1.2); }
+            50% { transform: translate(-50%, -50%) scale(1.25); }
+        }
+        
+        .mill {
+            animation: millGlow 1.2s ease-in-out infinite alternate;
+            border-width: 5px;
+        }
+        
+        @keyframes millGlow {
+            0% { 
+                box-shadow: 0 0 25px #ef4444,
+                            0 10px 30px rgba(239, 68, 68, 0.4);
+                border-color: #ef4444;
+            }
+            100% { 
+                box-shadow: 0 0 35px #ef4444,
+                            0 15px 40px rgba(239, 68, 68, 0.5);
+                border-color: #f87171;
+            }
+        }
+        
+        /* SIRA GÖSTERGESİ - Modern Tasarım */
+        .player-turn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 25px;
+            border-radius: 16px;
+            margin: 25px 0;
+            border: 2px solid rgba(26, 35, 126, 0.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .player-turn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4ecdc4, #45b7d1, #96e6a1);
+        }
+        
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .player-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .white-avatar {
+            background: linear-gradient(135deg, #ffffff, #e0f2fe);
+            border: 3px solid #3b82f6;
+            color: #1e40af;
+        }
+        
+        .black-avatar {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            border: 3px solid #0f172a;
+            color: #ffffff;
+        }
+        
+        .player-details {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .player-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #1e293b;
+        }
+        
+        .player-type {
+            font-size: 0.85rem;
+            color: #64748b;
+            background: #e2e8f0;
+            padding: 3px 10px;
+            border-radius: 12px;
+            display: inline-block;
+            width: fit-content;
+        }
+        
+        .turn-indicator {
+            position: relative;
+            padding: 0 30px;
+        }
+        
+        .turn-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1a237e;
+            padding: 10px 25px;
+            background: rgba(26, 35, 126, 0.05);
+            border-radius: 12px;
+            border: 2px solid rgba(26, 35, 126, 0.1);
+            white-space: nowrap;
+            animation: textGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes textGlow {
+            0%, 100% { 
+                box-shadow: 0 0 15px rgba(26, 35, 126, 0.1);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 25px rgba(26, 35, 126, 0.2);
+                transform: scale(1.02);
+            }
+        }
+        
+        /* KONTROL BUTONLARI - Modern Tasarım */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .game-button {
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: 0.5s;
+        }
+        
+        .game-button:hover::before {
+            left: 100%;
+        }
+        
+        .game-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .game-button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .game-button.human {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            color: white;
+        }
+        
+        .game-button.ai {
+            background: linear-gradient(135deg, #ff6b6b 0%, #c44569 100%);
+            color: white;
+        }
+        
+        .game-button.reset {
+            background: linear-gradient(135deg, #ffd166 0%, #ff9e6d 100%);
+            color: #1e293b;
+        }
+        
+        .game-button.undo {
+            background: linear-gradient(135deg, #96e6a1 0%, #5ec4b7 100%);
+            color: #1e293b;
+        }
+        
+        .game-button:disabled {
+            background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        /* DURUM GÖSTERGESİ - Modern Tasarım */
+        .status {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 22px;
+            border-radius: 16px;
+            margin: 25px 0;
+            border-left: 6px solid #4ecdc4;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-align: center;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .status::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: translateX(-100%);
+        }
+        
+        .status.active::before {
+            animation: shimmer 2s infinite;
+        }
+        
+        .status.error {
+            border-left-color: #ef4444;
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        }
+        
+        .status.success {
+            border-left-color: #10b981;
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        }
+        
+        /* OYUN BİLGİ PANELLERİ - Modern Tasarım */
+        .game-info {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            padding: 28px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            border: 2px solid rgba(26, 35, 126, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-info::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 10px;
+            height: 100%;
+            background: linear-gradient(to bottom, #4ecdc4, #45b7d1, #96e6a1);
+        }
+        
+        .game-info h3 {
+            color: #1a237e;
+            margin-bottom: 24px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+        }
+        
+        .game-info h3::before {
+            content: '';
+            width: 8px;
+            height: 24px;
+            background: linear-gradient(to bottom, #4ecdc4, #45b7d1);
+            border-radius: 4px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 14px 0;
+            padding: 14px 0;
+            border-bottom: 1px solid #f1f5f9;
+            transition: all 0.3s ease;
+        }
+        
+        .info-row:hover {
+            background: rgba(26, 35, 126, 0.02);
+            border-radius: 8px;
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            color: #64748b;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-label::before {
+            content: '•';
+            color: #4ecdc4;
+            font-size: 1.5rem;
+        }
+        
+        .info-value {
+            font-weight: 700;
+            color: #1e293b;
+            padding: 8px 16px;
+            background: rgba(26, 35, 126, 0.05);
+            border-radius: 10px;
+            min-width: 110px;
+            text-align: center;
+            border: 2px solid rgba(26, 35, 126, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .info-value.highlight {
+            background: linear-gradient(135deg, #4ecdc4 0%, #45b7d1 100%);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
+        }
+        
+        /* KAZANMA MESAJI - Modern Tasarım */
+        .win-message {
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: white;
+            padding: 35px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 20px;
+            margin: 25px 0;
+            display: none;
+            box-shadow: 0 15px 40px rgba(16, 185, 129, 0.4);
+            animation: winCelebrate 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @keyframes winCelebrate {
+            0% { transform: scale(0.5) rotate(-10deg); opacity: 0; }
+            70% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        
+        .win-message::before,
+        .win-message::after {
+            content: '🎉';
+            font-size: 3rem;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: confetti 2s ease-in-out infinite;
+        }
+        
+        .win-message::before {
+            left: 30px;
+            animation-delay: 0s;
+        }
+        
+        .win-message::after {
+            right: 30px;
+            animation-delay: 0.5s;
+        }
+        
+        @keyframes confetti {
+            0%, 100% { transform: translateY(-50%) rotate(0); }
+            50% { transform: translateY(-50%) rotate(180deg) scale(1.2); }
+        }
+        
+        /* AI BİLGİ - Modern Tasarım */
+        .ai-info {
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            padding: 22px;
+            border-radius: 16px;
+            margin-top: 25px;
+            text-align: center;
+            font-weight: 700;
+            color: #0369a1;
+            border: 2px solid #7dd3fc;
+            display: none;
+            box-shadow: 0 8px 25px rgba(3, 105, 161, 0.15);
+        }
+        
+        .ai-thinking {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            padding: 18px;
+            border-radius: 14px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 600;
+            color: #d97706;
+            display: none;
+            border: 2px solid #fbbf24;
+            animation: thinkingPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes thinkingPulse {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 30px rgba(251, 191, 36, 0.5);
+                transform: scale(1.01);
+            }
+        }
+        
+        /* KURALLAR - Modern Tasarım */
+        .rules-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .rules-list li {
+            padding: 12px 0;
+            padding-left: 35px;
+            position: relative;
+            color: #475569;
+            line-height: 1.6;
+            border-bottom: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .rules-list li:hover {
+            color: #1e293b;
+            padding-left: 40px;
+        }
+        
+        .rules-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .rules-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+            font-size: 1.3rem;
+            background: rgba(16, 185, 129, 0.1);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* RESPONSIVE TASARIM */
+        @media (max-width: 1100px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .board-section,
+            .info-section {
+                min-width: 100%;
+            }
+            
+            .board {
+                width: 420px;
+                height: 420px;
+            }
+            
+            .outer-square {
+                width: 370px;
+                height: 370px;
+                top: 25px;
+                left: 25px;
+            }
+            
+            .middle-square {
+                width: 247px;
+                height: 247px;
+                top: 86.5px;
+                left: 86.5px;
+            }
+            
+            .inner-square {
+                width: 124px;
+                height: 124px;
+                top: 148px;
+                left: 148px;
+            }
+            
+            .h-line {
+                width: 370px;
+            }
+            
+            .v-line {
+                height: 370px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 20px;
+            }
+            
+            .board {
+                width: 340px;
+                height: 340px;
+            }
+            
+            .outer-square {
+                width: 290px;
+                height: 290px;
+                top: 25px;
+                left: 25px;
+            }
+            
+            .middle-square {
+                width: 193px;
+                height: 193px;
+                top: 73.5px;
+                left: 73.5px;
+            }
+            
+            .inner-square {
+                width: 96px;
+                height: 96px;
+                top: 122px;
+                left: 122px;
+            }
+            
+            .h-line {
+                width: 290px;
+            }
+            
+            .v-line {
+                height: 290px;
+            }
+            
+            .point {
+                width: 38px;
+                height: 38px;
+                font-size: 13px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .player-turn {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+        
+        /* ANİMASYONLAR */
+        .fade-in {
+            animation: fadeIn 0.6s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        @keyframes slideIn {
+            from { 
+                transform: translateX(-30px); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateX(0); 
+                opacity: 1; 
+            }
+        }
+        
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #4ecdc4, #45b7d1);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(to bottom, #45b7d1, #4ecdc4);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎮 9 TAŞ OYUNU</h1>
+        <div class="game-subtitle">Nine Men's Morris - Strateji ve Zeka Oyunu</div>
+        
+        <div class="game-area">
+            <div class="board-section">
+                <div class="board-wrapper">
+                    <div class="board" id="board">
+                        <div class="square outer-square"></div>
+                        <div class="square middle-square"></div>
+                        <div class="square inner-square"></div>
+                        
+                        <div class="line h-line" style="top: 225px;"></div>
+                        <div class="line h-line" style="top: 91.5px;"></div>
+                        <div class="line h-line" style="top: 358.5px;"></div>
+                        
+                        <div class="line v-line" style="left: 225px;"></div>
+                        <div class="line v-line" style="left: 91.5px;"></div>
+                        <div class="line v-line" style="left: 358.5px;"></div>
+                    </div>
+                </div>
+                
+                <!-- SIRA GÖSTERGESİ -->
+                <div class="player-turn" id="playerTurn">
+                    <div class="player-info">
+                        <div class="player-avatar white-avatar">👤</div>
+                        <div class="player-details">
+                            <div class="player-name">BEYAZ</div>
+                            <div class="player-type">İnsan</div>
+                        </div>
+                    </div>
+                    
+                    <div class="turn-indicator">
+                        <div class="turn-text" id="turnText">Sıra Sende</div>
+                    </div>
+                    
+                    <div class="player-info">
+                        <div class="player-details" style="text-align: right;">
+                            <div class="player-name">SİYAH</div>
+                            <div class="player-type">Bilgisayar</div>
+                        </div>
+                        <div class="player-avatar black-avatar">🤖</div>
+                    </div>
+                </div>
+                
+                <div class="ai-thinking" id="aiThinking">
+                    <div>🤖 Bilgisayar düşünüyor...</div>
+                    <div style="font-size: 0.9rem; margin-top: 5px; opacity: 0.8;">Strateji geliştiriyor</div>
+                </div>
+                
+                <div id="winMessage" class="win-message"></div>
+                
+                <div class="status active" id="status">
+                    <div>🎮 Oyuna başlamak için mod seçin</div>
+                </div>
+                                
+                <div class="controls">
+                    <button class="game-button human" onclick="startGame('human')">
+                        <span>👥</span> İnsan vs İnsan
+                    </button>
+                    <button class="game-button ai" onclick="startGame('ai')">
+                        <span>🤖</span> İnsan vs Bilgisayar
+                    </button>
+                    <button class="game-button reset" onclick="resetGame()">
+                        <span>🔄</span> Yeniden Başlat
+                    </button>
+                    <button class="game-button undo" onclick="undoMove()" id="undoBtn" disabled>
+                        <span>↩️</span> Geri Al
+                    </button>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <div class="game-info">
+                    <h3>📊 OYUN DURUMU</h3>
+                    <div class="info-row">
+                        <span class="info-label">Sıradaki Oyuncu:</span>
+                        <span class="info-value highlight" id="currentPlayer">Beyaz</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Oyun Fazı:</span>
+                        <span class="info-value" id="gamePhase">Yerleştirme</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Beyaz Taşlar:</span>
+                        <span class="info-value" id="whiteCount">9</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Siyah Taşlar:</span>
+                        <span class="info-value" id="blackCount">9</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Yerleştirilen:</span>
+                        <span class="info-value" id="placedInfo">B:0/9, S:0/9</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Oyun Durumu:</span>
+                        <span class="info-value" id="gameStatus">Başlatılıyor</span>
+                    </div>
+                </div>
+                
+                <div class="game-info">
+                    <h3>📖 OYUN KURALLARI</h3>
+                    <ul class="rules-list">
+                        <li>Her oyuncu sırayla taşlarını boş noktalara yerleştirir</li>
+                        <li>3 taşınızı yatay veya dikey sıraya getirirseniz "Mill" yapmış olursunuz</li>
+                        <li>Mill yapan oyuncu rakibin bir taşını alır (mill dışındaki taşları tercih edilir)</li>
+                        <li>Tüm taşlar yerleştirildikten sonra hareket fazı başlar</li>
+                        <li>Hareket fazında taşlarınızı komşu boş noktalara hareket ettirebilirsiniz</li>
+                        <li>3 taşınız kaldığında uçma fazına geçersiniz ve taşlarınızı herhangi bir boş noktaya taşıyabilirsiniz</li>
+                        <li>2 taşınız kaldığında oyunu kaybedersiniz veya taşlarınızı hareket ettiremezseniz kaybedersiniz</li>
+                    </ul>
+                </div>
+                
+                <div class="ai-info" id="aiInfo">
+                    <div>🤖 Bilgisayar Oynuyor</div>
+                    <div style="font-size: 0.9rem; margin-top: 5px; opacity: 0.8;">Orta Seviye Strateji</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== OYUN DEĞİŞKENLERİ ====================
+        let board = new Array(24).fill(0);
+        let currentPlayer = 1; // 1: beyaz (insan), 2: siyah (AI)
+        let phase = 'placement';
+        let gameMode = 'human';
+        let gameOver = false;
+        let selectedPoint = null;
+        let waitingForRemoval = false;
+        let lastRemovedPiece = null;
+        
+        // Taş sayıları
+        let whiteToPlace = 9;
+        let blackToPlace = 9;
+        let placedWhite = 0;
+        let placedBlack = 0;
+        
+        // Hamle geçmişi
+        let moveHistory = [];
+        
+        // ==================== POZİSYONLAR VE KOMŞULUKLAR ====================
+        const positions = [
+            [25, 25],     [225, 25],    [425, 25],
+            [425, 225],   [425, 425],   [225, 425],
+            [25, 425],    [25, 225],
+            
+            [91.5, 91.5], [225, 91.5],  [358.5, 91.5],
+            [358.5, 225], [358.5, 358.5], [225, 358.5],
+            [91.5, 358.5], [91.5, 225],
+            
+            [158.5, 158.5], [225, 158.5], [291.5, 158.5],
+            [291.5, 225], [291.5, 291.5], [225, 291.5],
+            [158.5, 291.5], [158.5, 225]
+        ];
+        
+        const neighbors = {
+            0: [1, 7], 1: [0, 2, 9], 2: [1, 3],
+            3: [2, 4, 11], 4: [3, 5], 5: [4, 6, 13],
+            6: [5, 7], 7: [0, 6, 15],
+            8: [9, 15], 9: [1, 8, 10, 17], 10: [9, 11],
+            11: [3, 10, 12, 19], 12: [11, 13], 13: [5, 12, 14, 21],
+            14: [13, 15], 15: [7, 8, 14, 23],
+            16: [17, 23], 17: [9, 16, 18], 18: [17, 19],
+            19: [11, 18, 20], 20: [19, 21], 21: [13, 20, 22],
+            22: [21, 23], 23: [15, 16, 22]
+        };
+        
+        const millPatterns = [
+            [0, 1, 2], [8, 9, 10], [16, 17, 18],
+            [4, 5, 6], [12, 13, 14], [20, 21, 22],
+            [2, 3, 4], [10, 11, 12], [18, 19, 20],
+            [0, 7, 6], [8, 15, 14], [16, 23, 22],
+            [1, 9, 17], [3, 11, 19], [5, 13, 21], [7, 15, 23]
+        ];
+        
+        // Stratejik noktalar
+        const veryStrategic = [4, 10, 13, 19];
+        const strategicPoints = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23];
+        
+        // ==================== TEMEL OYUN FONKSİYONLARI ====================
+        
+        function startGame(mode) {
+            gameMode = mode;
+            resetGame();
+            
+            if (mode === 'ai') {
+                updateStatus('🤖 İnsan vs Bilgisayar modu başladı! İlk hamleyi sen yap.', false, 'success');
+            } else {
+                updateStatus('👥 İnsan vs İnsan modu başladı! Beyaz başlıyor.', false, 'success');
+            }
+            
+            const aiInfo = document.getElementById('aiInfo');
+            aiInfo.style.display = mode === 'ai' ? 'block' : 'none';
+            
+            updateTurnIndicator();
+        }
+        
+        function resetGame() {
+            board = new Array(24).fill(0);
+            currentPlayer = 1;
+            phase = 'placement';
+            gameOver = false;
+            selectedPoint = null;
+            waitingForRemoval = false;
+            lastRemovedPiece = null;
+            
+            whiteToPlace = 9;
+            blackToPlace = 9;
+            placedWhite = 0;
+            placedBlack = 0;
+            
+            moveHistory = [];
+            document.getElementById('undoBtn').disabled = true;
+            
+            renderBoard();
+            updateGameInfo();
+            document.getElementById('winMessage').style.display = 'none';
+            document.getElementById('aiThinking').style.display = 'none';
+            
+            const statusEl = document.getElementById('status');
+            statusEl.classList.remove('error', 'success');
+            statusEl.classList.add('active');
+            
+            updateTurnIndicator();
+        }
+        
+        function renderBoard() {
+            const boardEl = document.getElementById('board');
+            const oldPoints = boardEl.querySelectorAll('.point');
+            oldPoints.forEach(p => p.remove());
+            
+            positions.forEach((pos, i) => {
+                const point = document.createElement('div');
+                point.className = 'point';
+                point.style.left = `${pos[0]}px`;
+                point.style.top = `${pos[1]}px`;
+                
+                if (board[i] === 1) {
+                    point.className += ' white';
+                    point.textContent = '○';
+                } else if (board[i] === 2) {
+                    point.className += ' black';
+                    point.textContent = '●';
+                } else {
+                    point.className += ' empty';
+                    point.textContent = i;
+                }
+                
+                if (i === selectedPoint) point.className += ' selected';
+                if (isInMill(i, board[i])) point.className += ' mill';
+                
+                point.onclick = () => handleClick(i);
+                boardEl.appendChild(point);
+            });
+            
+            updateTurnIndicator();
+        }
+        
+        function updateTurnIndicator() {
+            const turnText = document.getElementById('turnText');
+            
+            if (currentPlayer === 1) {
+                turnText.textContent = 'Sıra Sende';
+                if (gameMode === 'ai') {
+                    document.querySelectorAll('.player-type')[0].textContent = 'İnsan';
+                    document.querySelectorAll('.player-type')[1].textContent = 'Bilgisayar';
+                } else {
+                    document.querySelectorAll('.player-type')[0].textContent = 'Oyuncu 1';
+                    document.querySelectorAll('.player-type')[1].textContent = 'Oyuncu 2';
+                }
+            } else {
+                if (gameMode === 'ai') {
+                    turnText.textContent = 'Bilgisayar Düşünüyor';
+                    document.querySelectorAll('.player-type')[0].textContent = 'İnsan';
+                    document.querySelectorAll('.player-type')[1].textContent = 'Bilgisayar';
+                } else {
+                    turnText.textContent = 'Sıra Rakipte';
+                    document.querySelectorAll('.player-type')[0].textContent = 'Oyuncu 1';
+                    document.querySelectorAll('.player-type')[1].textContent = 'Oyuncu 2';
+                }
+            }
+            
+            if (gameOver) {
+                turnText.textContent = 'Oyun Bitti';
+            }
+            
+            // Animasyon efekti
+            turnText.classList.add('fade-in');
+            setTimeout(() => turnText.classList.remove('fade-in'), 500);
+        }
+        
+        function handleClick(index) {
+            if (gameOver) {
+                updateStatus('🎮 Oyun bitti! Yeni oyun başlatmak için "Yeniden Başlat" butonuna tıklayın.', true);
+                return;
+            }
+            
+            if (waitingForRemoval) {
+                removePiece(index);
+                return;
+            }
+            
+            if (phase === 'placement') {
+                if (board[index] === 0) {
+                    placePiece(index);
+                } else {
+                    updateStatus('⚠️ Bu nokta dolu! Başka bir nokta seçin.', true);
+                }
+            } else {
+                if (selectedPoint === null) {
+                    if (board[index] === currentPlayer) {
+                        selectedPoint = index;
+                        renderBoard();
+                        updateStatus(`📍 Taş ${index} seçildi. Şimdi hareket ettirmek istediğiniz noktaya tıklayın.`);
+                    } else {
+                        updateStatus('⚠️ Sadece kendi taşlarınızı seçebilirsiniz!', true);
+                    }
+                } else {
+                    if (index !== selectedPoint) {
+                        movePiece(selectedPoint, index);
+                    }
+                    selectedPoint = null;
+                }
+            }
+        }
+        
+        function placePiece(index) {
+            if (board[index] !== 0) {
+                updateStatus('⚠️ Bu nokta dolu!', true);
+                return;
+            }
+            
+            if ((currentPlayer === 1 && whiteToPlace <= 0) || 
+                (currentPlayer === 2 && blackToPlace <= 0)) {
+                updateStatus('⚠️ Tüm taşlarınızı yerleştirdiniz!', true);
+                return;
+            }
+            
+            // Hamleyi kaydet
+            moveHistory.push({
+                board: [...board],
+                currentPlayer: currentPlayer,
+                phase: phase,
+                whiteToPlace: whiteToPlace,
+                blackToPlace: blackToPlace,
+                placedWhite: placedWhite,
+                placedBlack: placedBlack
+            });
+            document.getElementById('undoBtn').disabled = false;
+            
+            board[index] = currentPlayer;
+            
+            if (currentPlayer === 1) {
+                placedWhite++;
+                whiteToPlace--;
+            } else {
+                placedBlack++;
+                blackToPlace--;
+            }
+            
+            if (checkMill(index, currentPlayer)) {
+                if (gameMode === 'ai' && currentPlayer === 2) {
+                    updateStatus('🎯 BİLGİSAYAR MİLL YAPTI! Taşınızı alıyor...', false, 'error');
+                    setTimeout(() => removeAIPiece(), 800);
+                    return;
+                } else {
+                    updateStatus('🎯 MİLL YAPTINIZ! Rakibin bir taşını seçin.', false, 'success');
+                    waitingForRemoval = true;
+                    renderBoard();
+                    updateGameInfo();
+                    updateTurnIndicator();
+                    return;
+                }
+            }
+            
+            if (placedWhite >= 9 && placedBlack >= 9) {
+                phase = 'movement';
+                updateStatus('🚀 HAREKET FAZI başladı! Taşlarınızı komşu noktalara hareket ettirebilirsiniz.', false, 'success');
+            }
+            
+            switchPlayer();
+            renderBoard();
+            updateGameInfo();
+            updateTurnIndicator();
+            
+            if (gameMode === 'ai' && currentPlayer === 2 && !gameOver && !waitingForRemoval) {
+                setTimeout(makeAIMove, 1000);
+            }
+        }
+        
+        function movePiece(from, to) {
+            if (board[to] !== 0) {
+                updateStatus('⚠️ Hedef nokta dolu!', true);
+                return;
+            }
+            
+            if (phase === 'movement' && !neighbors[from].includes(to)) {
+                updateStatus('⚠️ Hareket fazında sadece komşu noktalara hareket edebilirsiniz!', true);
+                return;
+            }
+            
+            // Hamleyi kaydet
+            moveHistory.push({
+                board: [...board],
+                currentPlayer: currentPlayer,
+                phase: phase,
+                whiteToPlace: whiteToPlace,
+                blackToPlace: blackToPlace,
+                placedWhite: placedWhite,
+                placedBlack: placedBlack
+            });
+            document.getElementById('undoBtn').disabled = false;
+            
+            board[to] = board[from];
+            board[from] = 0;
+            
+            if (checkMill(to, currentPlayer)) {
+                if (gameMode === 'ai' && currentPlayer === 2) {
+                    updateStatus('🎯 BİLGİSAYAR MİLL YAPTI! Taşınızı alıyor...', false, 'error');
+                    setTimeout(() => removeAIPiece(), 800);
+                    return;
+                } else {
+                    updateStatus('🎯 MİLL YAPTINIZ! Rakibin bir taşını seçin.', false, 'success');
+                    waitingForRemoval = true;
+                    renderBoard();
+                    updateGameInfo();
+                    updateTurnIndicator();
+                    return;
+                }
+            }
+            
+            const playerPieces = getPlayerPieces(currentPlayer);
+            if (phase === 'movement' && playerPieces.length === 3) {
+                phase = 'flying';
+                updateStatus('✈️ UÇMA FAZI başladı! Artık taşlarınızı herhangi bir boş noktaya taşıyabilirsiniz.', false, 'success');
+            }
+            
+            checkGameEnd();
+            switchPlayer();
+            renderBoard();
+            updateGameInfo();
+            updateTurnIndicator();
+            
+            if (gameMode === 'ai' && currentPlayer === 2 && !gameOver && !waitingForRemoval) {
+                setTimeout(makeAIMove, 1000);
+            }
+        }
+        
+        // ==================== AI FONKSİYONLARI ====================
+        
+        function makeAIMove() {
+            if (gameOver || waitingForRemoval) return;
+            
+            const aiThinking = document.getElementById('aiThinking');
+            aiThinking.style.display = 'block';
+            
+            setTimeout(() => {
+                if (phase === 'placement') {
+                    aiPlacePiece();
+                } else {
+                    aiMovePiece();
+                }
+                aiThinking.style.display = 'none';
+            }, 800);
+        }
+        
+        function aiPlacePiece() {
+            console.log("AI yerleştirme yapıyor");
+            
+            // 1. Mill yapma fırsatı
+            for (let i = 0; i < 24; i++) {
+                if (board[i] === 0) {
+                    board[i] = 2;
+                    if (checkMill(i, 2)) {
+                        board[i] = 0;
+                        console.log("AI mill için yerleştiriyor:", i);
+                        placePiece(i);
+                        return;
+                    }
+                    board[i] = 0;
+                }
+            }
+            
+            // 2. Rakibin millini engelle
+            for (let i = 0; i < 24; i++) {
+                if (board[i] === 0) {
+                    board[i] = 1;
+                    if (checkMill(i, 1)) {
+                        board[i] = 0;
+                        console.log("AI rakibin millini engelliyor:", i);
+                        placePiece(i);
+                        return;
+                    }
+                    board[i] = 0;
+                }
+            }
+            
+            // 3. Stratejik noktalara yerleş
+            const emptySpots = [];
+            for (let i = 0; i < 24; i++) {
+                if (board[i] === 0) emptySpots.push(i);
+            }
+            
+            if (emptySpots.length > 0) {
+                // Önce çok stratejik noktalar
+                for (const spot of veryStrategic) {
+                    if (emptySpots.includes(spot)) {
+                        console.log("AI çok stratejik noktaya yerleşiyor:", spot);
+                        placePiece(spot);
+                        return;
+                    }
+                }
+                
+                // Sonra diğer stratejik noktalar
+                for (const spot of strategicPoints) {
+                    if (emptySpots.includes(spot)) {
+                        console.log("AI stratejik noktaya yerleşiyor:", spot);
+                        placePiece(spot);
+                        return;
+                    }
+                }
+                
+                // 4. AI'nın kendi taşlarını birleştir
+                let bestSpot = -1;
+                let bestScore = -1;
+                const aiPieces = getPlayerPieces(2);
+                
+                for (const spot of emptySpots) {
+                    let score = 0;
+                    
+                    // Diğer AI taşlarına yakınlık
+                    for (const aiPiece of aiPieces) {
+                        if (neighbors[aiPiece].includes(spot)) {
+                            score += 10;
+                        }
+                    }
+                    
+                    // Merkeze yakınlık
+                    const centerDistance = Math.abs(positions[spot][0] - 225) + Math.abs(positions[spot][1] - 225);
+                    score += (400 - centerDistance) / 20;
+                    
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestSpot = spot;
+                    }
+                }
+                
+                if (bestSpot !== -1) {
+                    console.log("AI gruplaşma için yerleşiyor:", bestSpot, "skor:", bestScore);
+                    placePiece(bestSpot);
+                    return;
+                }
+                
+                // 5. Rastgele yerleş (son çare)
+                const randomSpot = emptySpots[Math.floor(Math.random() * emptySpots.length)];
+                console.log("AI rastgele yerleşiyor:", randomSpot);
+                placePiece(randomSpot);
+            }
+        }
+        
+        function aiMovePiece() {
+            console.log("AI hareket yapıyor");
+            
+            const aiPieces = getPlayerPieces(2);
+            const humanPieces = getPlayerPieces(1);
+            
+            // Oyun durumunu kontrol et
+            const isEndGame = (aiPieces.length <= 4 || humanPieces.length <= 4);
+            
+            // 1. ÖNCE: Mill yapma fırsatı varsa yap
+            for (const piece of aiPieces) {
+                const possibleMoves = (phase === 'flying') ? 
+                    getEmptyPositions() : 
+                    neighbors[piece].filter(n => board[n] === 0);
+                
+                for (const move of possibleMoves) {
+                    // Geçici olarak hareketi test et
+                    const tempBoard = [...board];
+                    tempBoard[move] = 2;
+                    tempBoard[piece] = 0;
+                    
+                    if (checkMillOnBoard(move, 2, tempBoard)) {
+                        console.log("AI mill için hareket ediyor:", piece, "->", move);
+                        selectedPoint = piece;
+                        movePiece(piece, move);
+                        return;
+                    }
+                }
+            }
+            
+            // 2. Rakibin mill yapmasını engelle
+            if (!isEndGame) {
+                for (const humanPiece of humanPieces) {
+                    const humanPossibleMoves = (phase === 'flying') ?
+                        getEmptyPositions() :
+                        neighbors[humanPiece].filter(n => board[n] === 0);
+                    
+                    for (const humanMove of humanPossibleMoves) {
+                        const tempBoard = [...board];
+                        tempBoard[humanMove] = 1;
+                        
+                        if (checkMillOnBoard(humanMove, 1, tempBoard)) {
+                            // Bu noktayı engellemeye çalış
+                            for (const aiPiece of aiPieces) {
+                                const aiPossibleMoves = (phase === 'flying') ?
+                                    getEmptyPositions() :
+                                    neighbors[aiPiece].filter(n => board[n] === 0);
+                                
+                                if (aiPossibleMoves.includes(humanMove)) {
+                                    console.log("AI rakibin millini engelliyor:", aiPiece, "->", humanMove);
+                                    selectedPoint = aiPiece;
+                                    movePiece(aiPiece, humanMove);
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // 3. OYUN SONU STRATEJİSİ (Basit ama etkili)
+            if (isEndGame) {
+                console.log("AI oyun sonu stratejisi uyguluyor");
+                
+                // Eğer rakibin 3 taşı varsa, onları birbirinden ayırmaya çalış
+                if (humanPieces.length === 3) {
+                    // Rakibin taşlarını birbirine bağlayan noktaları bul
+                    let bestFrom = -1;
+                    let bestTo = -1;
+                    let bestBlockScore = -1;
+                    
+                    for (const aiPiece of aiPieces) {
+                        const possibleMoves = (phase === 'flying') ?
+                            getEmptyPositions() :
+                            neighbors[aiPiece].filter(n => board[n] === 0);
+                        
+                        for (const move of possibleMoves) {
+                            let blockScore = 0;
+                            
+                            // Bu hamle rakibin kaç hareketini engeller?
+                            const tempBoard = [...board];
+                            tempBoard[move] = 2;
+                            tempBoard[aiPiece] = 0;
+                            
+                            // Rakibin olası milllerini engeller mi?
+                            for (const humanPiece of humanPieces) {
+                                const humanMovesAfter = (phase === 'flying') ?
+                                    getEmptyPositionsOnBoard(tempBoard) :
+                                    neighbors[humanPiece].filter(n => tempBoard[n] === 0);
+                                
+                                for (const humanMove of humanMovesAfter) {
+                                    tempBoard[humanMove] = 1;
+                                    if (checkMillOnBoard(humanMove, 1, tempBoard)) {
+                                        blockScore -= 50; // Rakip mill yapabilir!
+                                    }
+                                    tempBoard[humanMove] = 0;
+                                }
+                            }
+                            
+                            // Rakibin taşlarını birbirinden uzaklaştır
+                            if (arePiecesConnected(humanPieces, tempBoard)) {
+                                blockScore += 30;
+                            }
+                            
+                            if (blockScore > bestBlockScore) {
+                                bestBlockScore = blockScore;
+                                bestFrom = aiPiece;
+                                bestTo = move;
+                            }
+                        }
+                    }
+                    
+                    if (bestFrom !== -1 && bestTo !== -1) {
+                        console.log("AI oyun sonu engellemesi:", bestFrom, "->", bestTo);
+                        selectedPoint = bestFrom;
+                        movePiece(bestFrom, bestTo);
+                        return;
+                    }
+                }
+                
+                // 4. AI'nın kendi taşlarını güvende tut
+                let safeFrom = -1;
+                let safeTo = -1;
+                let safeScore = -1;
+                
+                for (const aiPiece of aiPieces) {
+                    const possibleMoves = (phase === 'flying') ?
+                        getEmptyPositions() :
+                        neighbors[aiPiece].filter(n => board[n] === 0);
+                    
+                    for (const move of possibleMoves) {
+                        let score = 0;
+                        
+                        // Bu taş mill'den çıkıyor mu?
+                        if (isInMill(aiPiece, 2)) {
+                            score -= 20; // Mill'den çıkmak kötü
+                        }
+                        
+                        // Yeni pozisyon mill oluşturabilir mi?
+                        const tempBoard = [...board];
+                        tempBoard[move] = 2;
+                        tempBoard[aiPiece] = 0;
+                        
+                        // Potansiyel mill sayısı
+                        let potentialMills = 0;
+                        for (const pattern of millPatterns) {
+                            if (pattern.includes(move)) {
+                                let aiCount = 0;
+                                for (const pos of pattern) {
+                                    if (tempBoard[pos] === 2) aiCount++;
+                                }
+                                if (aiCount === 2) potentialMills++;
+                            }
+                        }
+                        score += potentialMills * 15;
+                        
+                        // Diğer AI taşlarına yakınlık
+                        for (const otherAiPiece of aiPieces) {
+                            if (otherAiPiece !== aiPiece) {
+                                if (neighbors[move] && neighbors[move].includes(otherAiPiece)) {
+                                    score += 10;
+                                }
+                            }
+                        }
+                        
+                        if (score > safeScore) {
+                            safeScore = score;
+                            safeFrom = aiPiece;
+                            safeTo = move;
+                        }
+                    }
+                }
+                
+                if (safeFrom !== -1 && safeTo !== -1) {
+                    console.log("AI güvenli hareket:", safeFrom, "->", safeTo, "skor:", safeScore);
+                    selectedPoint = safeFrom;
+                    movePiece(safeFrom, safeTo);
+                    return;
+                }
+            }
+            
+            // 5. NORMAL STRATEJİ: Basit ama mantıklı hareket
+            for (const aiPiece of aiPieces) {
+                const possibleMoves = (phase === 'flying') ?
+                    getEmptyPositions() :
+                    neighbors[aiPiece].filter(n => board[n] === 0);
+                
+                // Hareket edilebilecek noktaları değerlendir
+                let bestMove = null;
+                let bestMoveScore = -1;
+                
+                for (const move of possibleMoves) {
+                    let score = 0;
+                    
+                    // Stratejik noktaya gitmek
+                    if (veryStrategic.includes(move)) score += 15;
+                    else if (strategicPoints.includes(move)) score += 8;
+                    
+                    // Rakibin taşlarından uzak dur
+                    for (const humanPiece of humanPieces) {
+                        if (neighbors[move] && neighbors[move].includes(humanPiece)) {
+                            score -= 5; // Rakibe yakın olmak riskli
+                        }
+                    }
+                    
+                    // Diğer AI taşlarına yakın ol
+                    for (const otherAiPiece of aiPieces) {
+                        if (otherAiPiece !== aiPiece) {
+                            if (neighbors[move] && neighbors[move].includes(otherAiPiece)) {
+                                score += 10;
+                            }
+                        }
+                    }
+                    
+                    if (score > bestMoveScore) {
+                        bestMoveScore = score;
+                        bestMove = move;
+                    }
+                }
+                
+                if (bestMove !== null) {
+                    console.log("AI normal hareket:", aiPiece, "->", bestMove, "skor:", bestMoveScore);
+                    selectedPoint = aiPiece;
+                    movePiece(aiPiece, bestMove);
+                    return;
+                }
+            }
+            
+            // 6. SON ÇARE: İlk bulunan geçerli hareket
+            for (const aiPiece of aiPieces) {
+                const possibleMoves = (phase === 'flying') ?
+                    getEmptyPositions() :
+                    neighbors[aiPiece].filter(n => board[n] === 0);
+                
+                if (possibleMoves.length > 0) {
+                    const randomMove = possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+                    console.log("AI zorunlu hareket:", aiPiece, "->", randomMove);
+                    selectedPoint = aiPiece;
+                    movePiece(aiPiece, randomMove);
+                    return;
+                }
+            }
+            
+            console.log("AI hiç hamle bulamadı!");
+        }
+        
+        function getEmptyPositions() {
+            const empties = [];
+            for (let i = 0; i < 24; i++) {
+                if (board[i] === 0) empties.push(i);
+            }
+            return empties;
+        }
+        
+        function getEmptyPositionsOnBoard(boardState) {
+            const empties = [];
+            for (let i = 0; i < 24; i++) {
+                if (boardState[i] === 0) empties.push(i);
+            }
+            return empties;
+        }
+        
+        function arePiecesConnected(pieces, boardState) {
+            // Taşların birbirine bağlı olup olmadığını kontrol et
+            for (let i = 0; i < pieces.length; i++) {
+                for (let j = i + 1; j < pieces.length; j++) {
+                    let visited = new Set();
+                    let queue = [pieces[i]];
+                    visited.add(pieces[i]);
+                    
+                    while (queue.length > 0) {
+                        const current = queue.shift();
+                        if (current === pieces[j]) return true;
+                        
+                        for (const neighbor of neighbors[current]) {
+                            if (!visited.has(neighbor) && 
+                                (boardState[neighbor] === 1 || boardState[neighbor] === 2)) {
+                                visited.add(neighbor);
+                                queue.push(neighbor);
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+        
+        // ==================== TAŞ ALMA FONKSİYONLARI ====================
+        
+        function removeAIPiece() {
+            console.log("AI taş alıyor");
+            
+            const opponent = 1;
+            const opponentPieces = getPlayerPieces(opponent);
+            
+            if (opponentPieces.length === 0) return;
+            
+            // Hamleyi kaydet
+            moveHistory.push({
+                board: [...board],
+                currentPlayer: currentPlayer,
+                phase: phase,
+                whiteToPlace: whiteToPlace,
+                blackToPlace: blackToPlace,
+                placedWhite: placedWhite,
+                placedBlack: placedBlack
+            });
+            document.getElementById('undoBtn').disabled = false;
+            
+            // Önce mill dışındaki taşları bul
+            const nonMillPieces = opponentPieces.filter(pos => !isInMill(pos, opponent));
+            const piecesToCheck = nonMillPieces.length > 0 ? nonMillPieces : opponentPieces;
+            
+            // En stratejik taşı al
+            let bestPiece = -1;
+            let bestScore = -1;
+            
+            for (const piece of piecesToCheck) {
+                let score = 0;
+                
+                // Çok stratejik noktalar
+                if (veryStrategic.includes(piece)) score += 25;
+                else if (strategicPoints.includes(piece)) score += 15;
+                
+                // Rakibin potansiyel milllerini boz
+                for (const pattern of millPatterns) {
+                    if (pattern.includes(piece)) {
+                        let opponentCount = 0;
+                        for (const pos of pattern) {
+                            if (board[pos] === opponent) opponentCount++;
+                        }
+                        if (opponentCount >= 2) score += 20;
+                    }
+                }
+                
+                // Bu taşın kaç komşusu var?
+                let connectedCount = 0;
+                for (const neighbor of neighbors[piece]) {
+                    if (board[neighbor] === opponent) connectedCount++;
+                }
+                score += connectedCount * 5;
+                
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestPiece = piece;
+                }
+            }
+            
+            if (bestPiece === -1) {
+                bestPiece = piecesToCheck[0];
+            }
+            
+            console.log(`AI ${bestPiece} numaralı taşı alacak (skor: ${bestScore})`);
+            
+            // Taşı al
+            board[bestPiece] = 0;
+            lastRemovedPiece = { position: bestPiece, player: opponent };
+            
+            // Oyun sonu kontrolü
+            const whiteCount = getPlayerPieces(1).length;
+            
+            if (phase !== 'placement' && whiteCount === 2) {
+                gameOver = true;
+                showFinalResult(2, whiteCount, getPlayerPieces(2).length);
+                return;
+            }
+            
+            updateStatus(`Bilgisayar ${bestPiece} numaralı taşınızı aldı! Sıra sizde.`);
+            waitingForRemoval = false;
+            currentPlayer = 1;
+            selectedPoint = null;
+            
+            renderBoard();
+            updateGameInfo();
+            updateTurnIndicator();
+        }
+        
+        function removePiece(index) {
+            console.log("Oyuncu taş alıyor:", index);
+            
+            const opponent = currentPlayer === 1 ? 2 : 1;
+            
+            if (board[index] !== opponent) {
+                updateStatus('⚠️ Sadece rakibin taşını alabilirsiniz!', true);
+                return;
+            }
+            
+            const opponentPieces = getPlayerPieces(opponent);
+            const nonMillPieces = opponentPieces.filter(pos => !isInMill(pos, opponent));
+            
+            if (nonMillPieces.length > 0 && !nonMillPieces.includes(index)) {
+                updateStatus('⚠️ Önce mill dışı taşı al!', true);
+                return;
+            }
+            
+            // Hamleyi kaydet
+            moveHistory.push({
+                board: [...board],
+                currentPlayer: currentPlayer,
+                phase: phase,
+                whiteToPlace: whiteToPlace,
+                blackToPlace: blackToPlace,
+                placedWhite: placedWhite,
+                placedBlack: placedBlack
+            });
+            document.getElementById('undoBtn').disabled = false;
+            
+            // Taşı al
+            board[index] = 0;
+            lastRemovedPiece = { position: index, player: opponent };
+            
+            // Oyun sonu kontrolü
+            const opponentCount = getPlayerPieces(opponent).length;
+            
+            if (phase !== 'placement' && opponentCount === 2) {
+                gameOver = true;
+                const winner = currentPlayer;
+                showFinalResult(winner, getPlayerPieces(1).length, getPlayerPieces(2).length);
+                return;
+            }
+            
+            waitingForRemoval = false;
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            selectedPoint = null;
+            
+            renderBoard();
+            updateGameInfo();
+            updateTurnIndicator();
+            
+            if (gameMode === 'ai' && currentPlayer === 2 && !gameOver) {
+                setTimeout(makeAIMove, 800);
+            }
+        }
+        
+        // ==================== YARDIMCI FONKSİYONLAR ====================
+        
+        function undoMove() {
+            if (moveHistory.length === 0 || gameOver || waitingForRemoval) return;
+            
+            const lastState = moveHistory.pop();
+            board = lastState.board;
+            currentPlayer = lastState.currentPlayer;
+            phase = lastState.phase;
+            whiteToPlace = lastState.whiteToPlace;
+            blackToPlace = lastState.blackToPlace;
+            placedWhite = lastState.placedWhite;
+            placedBlack = lastState.placedBlack;
+            
+            selectedPoint = null;
+            waitingForRemoval = false;
+            
+            document.getElementById('undoBtn').disabled = moveHistory.length === 0;
+            
+            renderBoard();
+            updateGameInfo();
+            updateTurnIndicator();
+            updateStatus('↩️ Son hamle geri alındı.');
+        }
+        
+        function checkMillOnBoard(position, player, boardState) {
+            for (const pattern of millPatterns) {
+                if (pattern.includes(position)) {
+                    if (pattern.every(p => boardState[p] === player)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+        
+        function showFinalResult(winner, whiteCount, blackCount) {
+            console.log("=== OYUN BİTTİ ===");
+            
+            const winnerName = winner === 1 ? 'BEYAZ' : 'SİYAH';
+            const loserName = winner === 1 ? 'Siyah' : 'Beyaz';
+            const remainingPieces = winner === 1 ? blackCount : whiteCount;
+            
+            const winMsg = document.getElementById('winMessage');
+            winMsg.textContent = `🎉 ${winnerName} KAZANDI!`;
+            winMsg.style.display = 'block';
+            
+            updateStatus(`🏆 ${winner === 1 ? 'Beyaz' : 'Siyah'} oyuncu kazandı! ${loserName} oyuncunun sadece ${remainingPieces} taşı kaldı.`, false, 'success');
+            
+            document.getElementById('gameStatus').textContent = 'Oyun bitti';
+            document.getElementById('gameStatus').style.background = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
+            
+            updateTurnIndicator();
+            renderBoard();
+        }
+        
+        function switchPlayer() {
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            selectedPoint = null;
+        }
+        
+        function checkGameEnd() {
+            if (phase === 'placement') return;
+            
+            const currentPieces = getPlayerPieces(currentPlayer);
+            let canMove = false;
+            
+            if (phase === 'movement') {
+                for (const piece of currentPieces) {
+                    for (const neighbor of neighbors[piece]) {
+                        if (board[neighbor] === 0) {
+                            canMove = true;
+                            break;
+                        }
+                    }
+                    if (canMove) break;
+                }
+            } else if (phase === 'flying') {
+                canMove = board.includes(0);
+            }
+            
+            if (!canMove && currentPieces.length > 2) {
+                const winner = currentPlayer === 1 ? 2 : 1;
+                showFinalResult(winner, getPlayerPieces(1).length, getPlayerPieces(2).length);
+            }
+        }
+        
+        function updateStatus(text, isError = false, type = '') {
+            const status = document.getElementById('status');
+            status.innerHTML = `<div class="slide-in">${text}</div>`;
+            status.classList.remove('error', 'success');
+            
+            if (type === 'error' || isError) {
+                status.classList.add('error');
+            } else if (type === 'success') {
+                status.classList.add('success');
+            }
+            
+            // Animasyon efekti
+            status.classList.add('active');
+            setTimeout(() => {
+                const child = status.querySelector('.slide-in');
+                if (child) child.classList.remove('slide-in');
+            }, 400);
+        }
+        
+        function updateGameInfo() {
+            const playerName = currentPlayer === 1 ? 'Beyaz' : 'Siyah';
+            document.getElementById('currentPlayer').textContent = playerName;
+            document.getElementById('currentPlayer').className = currentPlayer === 1 ? 
+                'info-value highlight' : 'info-value';
+            
+            document.getElementById('gamePhase').textContent = 
+                phase === 'placement' ? 'Yerleştirme' :
+                phase === 'movement' ? 'Hareket' : 'Uçma';
+            
+            const whiteCount = getPlayerPieces(1).length;
+            const blackCount = getPlayerPieces(2).length;
+            
+            document.getElementById('whiteCount').textContent = whiteCount;
+            document.getElementById('blackCount').textContent = blackCount;
+            document.getElementById('placedInfo').textContent = 
+                `B:${placedWhite}/9, S:${placedBlack}/9`;
+                
+            document.getElementById('gameStatus').textContent = gameOver ? 'Oyun Bitti' : 'Devam Ediyor';
+            document.getElementById('gameStatus').className = gameOver ? 
+                'info-value' : 'info-value';
+        }
+        
+        function checkMill(position, player) {
+            for (const pattern of millPatterns) {
+                if (pattern.includes(position)) {
+                    if (pattern.every(p => board[p] === player)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+        
+        function isInMill(position, player) {
+            if (player === 0) return false;
+            return checkMill(position, player);
+        }
+        
+        function getPlayerPieces(player) {
+            const pieces = [];
+            for (let i = 0; i < 24; i++) {
+                if (board[i] === player) pieces.push(i);
+            }
+            return pieces;
+        }
+        
+        window.onload = function() {
+            resetGame();
+            // Başlangıç animasyonu
+            document.querySelector('.game-container').classList.add('fade-in');
+        };
+    </script>
+</body>
+</html>
