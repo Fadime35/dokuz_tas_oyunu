@@ -45,4 +45,4 @@ Proje tamamen **HTML, CSS ve JavaScript** kullanılarak geliştirilmiştir.
 ## 🌐 Canlı Demo
 
 Projeyi canlı olarak buradan inceleyebilirsiniz:  
-https://senin-linkin.com
+(https://fadime35.github.io/dokuz_tas_oyunu/)
